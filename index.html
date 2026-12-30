@@ -4,16 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#059669" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="CapBudget" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>CapBudget v6 — Calendrier, Multi-Comptes & Discipline</title>
+  <title>CapBudget v7 — Cloud Sync, Multi-Comptes & Remboursements</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -26,6 +21,11 @@
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CapBudget" />
 </head>
 <body class="min-h-screen pb-24 lg:pb-10">
 
@@ -37,7 +37,7 @@
           <i data-lucide="shield-check" class="w-5 h-5"></i>
         </div>
         <div class="truncate">
-          <div class="font-bold text-slate-900 leading-tight text-sm sm:text-base">CapBudget <span class="text-[10px] font-semibold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded-full ml-0.5">v6</span></div>
+          <div class="font-bold text-slate-900 leading-tight text-sm sm:text-base">CapBudget <span class="text-[10px] font-semibold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded-full ml-0.5">v7</span></div>
           <div class="text-[11px] text-slate-500 leading-tight hidden sm:block">Multi-comptes • PC, Android &amp; iOS</div>
         </div>
       </div>
@@ -54,6 +54,10 @@
         <button data-tab="habits" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Gestes</span>
+        </button>
+        <button id="btn-cloud-top" data-tab="settings" title="Compte & Sync Cloud" class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+          <i data-lucide="cloud" class="w-4 h-4"></i>
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
         </button>
         <button data-tab="settings" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
           <i data-lucide="settings" class="w-4 h-4"></i>
@@ -364,6 +368,46 @@
     <section id="tab-settings" class="hidden space-y-5">
       <h1 class="text-xl font-bold text-slate-900">Compte, Règles &amp; Sauvegardes</h1>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="cloud" class="w-4 h-4 text-emerald-600"></i> Compte &amp; Synchronisation Cloud</h2>
+              <p class="text-xs text-slate-500">Même compte et mêmes données sur PC, Android, iPhone et web.</p>
+            </div>
+            <span id="cloud-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Hors ligne (local)</span>
+          </div>
+
+          <div id="cloud-auth-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="cloud-email" type="email" placeholder="Votre email" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+            <input id="cloud-pass" type="password" placeholder="Mot de passe (6+ car.)" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+            <div class="sm:col-span-2 flex flex-wrap gap-2">
+              <button id="btn-cloud-signin" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Se connecter</button>
+              <button id="btn-cloud-signup" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Créer un compte</button>
+              <button id="btn-cloud-google" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl">Continuer avec Google</button>
+            </div>
+          </div>
+
+          <div id="cloud-signed-panel" class="hidden flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <div class="text-xs text-emerald-900">Connecté en tant que <strong id="cloud-user-email">—</strong><div id="cloud-last-sync" class="text-[11px] text-emerald-700"></div></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-cloud-sync-now" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">Synchroniser</button>
+              <button id="btn-cloud-signout" class="bg-white border border-emerald-300 text-emerald-800 text-xs font-bold px-3 py-2 rounded-xl">Déconnexion</button>
+            </div>
+          </div>
+
+          <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs">
+            <summary class="font-bold text-slate-700 cursor-pointer">Configuration serveur (Supabase — gratuit)</summary>
+            <div class="mt-3 space-y-2.5">
+              <p class="text-[11px] text-slate-600">Collez l'URL et la clé publique (<em>anon key</em>) de votre projet Supabase gratuit pour activer les comptes.</p>
+              <input id="sb-url" type="url" placeholder="https://xxxxxxxx.supabase.co" class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2" />
+              <input id="sb-key" type="text" placeholder="eyJhbGciOi... (anon public key)" class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2" />
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-save-sb" class="bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl">Enregistrer la config</button>
+                <button id="btn-copy-sql" class="bg-white border border-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">Copier le SQL de la table</button>
+              </div>
+            </div>
+          </details>
+        </div>
         <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
           <h2 class="text-base font-bold text-slate-900">Budget mensuel &amp; devise</h2>
           <div class="grid grid-cols-2 gap-3">
@@ -477,10 +521,18 @@
         <button data-close-modal="modal-settle-ld" class="p-1 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 pb-8 sm:pb-5 space-y-3.5">
-        <div id="settle-summary" class="text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl p-3"></div>
+        <div id="settle-summary" class="text-sm bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1"></div>
         <input type="hidden" id="settle-ld-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="settle-amount-label">Montant reçu / remboursé *</label>
+          <div class="flex gap-2">
+            <input id="settle-amount" type="number" min="1" step="any" class="flex-1 text-sm font-bold tabular-nums bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+            <button type="button" id="btn-settle-full" class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap">Tout solder</button>
+          </div>
+          <div id="settle-after-preview" class="mt-1 text-[11px] font-semibold text-slate-500"></div>
+        </div>
         <div id="settle-split-box" class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2"></div>
-        <button id="btn-settle-ok" class="w-full bg-emerald-600 text-white font-bold text-sm py-3 rounded-xl">Valider le règlement</button>
+        <button id="btn-settle-ok" class="w-full bg-emerald-600 text-white font-bold text-sm py-3 rounded-xl">Valider le paiement</button>
       </div>
     </div>
   </div>
@@ -613,8 +665,11 @@
   <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
 
   <script>
-    const STORAGE_KEY = 'capbudget_state_v6';
+    const STORAGE_KEY = 'capbudget_state_v7';
+    const OLD_KEY_V6 = 'capbudget_state_v6';
     const OLD_KEY_V5 = 'capbudget_state_v5';
+    const SB_CFG_KEY = 'capbudget_supabase_cfg_v1';
+    const debtRem = d => d.settled ? 0 : Math.max(0, (Number(d.amount) || 0) - (Number(d.paidAmount) || 0));
     const PALETTE = ['#059669', '#0ea5e9', '#f97316', '#e11d48', '#6366f1', '#eab308', '#14b8a6', '#8b5cf6', '#ec4899'];
     const EXPENSE_CATS = ['Loyer', 'Eau', 'Électricité', 'Connexion Fibre / Wi-Fi', 'Téléphone & Data', 'Alimentation', 'Transport', 'Soutien famille / proches', 'Contributions communautaires', 'Dépenses irrégulières', 'Imprévu', 'Santé', 'Achats impulsifs', 'Autre'];
     const INCOME_CATS = ['Salaire', 'Jetons de dépannage', 'Cadeau', 'Prêt reçu', 'Frais de mission', 'Autre'];
@@ -781,7 +836,7 @@
 
     function buildEmpty() {
       return {
-        isDemo: false, demoBannerDismissed: true, currency: 'FCFA', monthlyBudget: 150000,
+        isDemo: false, demoBannerDismissed: true, currency: 'FCFA', monthlyBudget: 0,
         sources: [
           { id: 's_sal', name: 'Salaire', balance: 0, color: '#059669' },
           { id: 's_dep', name: 'Jetons de dépannage', balance: 0, color: '#f97316' },
@@ -809,16 +864,21 @@
 
     function loadState() {
       try {
-        const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_KEY_V5);
+        const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_KEY_V6) || localStorage.getItem(OLD_KEY_V5);
         if (r) {
           const parsed = JSON.parse(r);
           if (!Array.isArray(parsed.tasks)) parsed.tasks = [];
+          if (!Array.isArray(parsed.debts)) parsed.debts = [];
+          parsed.debts.forEach(d => {
+            if (typeof d.paidAmount !== 'number') d.paidAmount = d.settled ? (Number(d.amount) || 0) : 0;
+            if (!Array.isArray(d.payments)) d.payments = [];
+          });
           return parsed;
         }
       } catch (e) {}
       return buildDemo();
     }
-    const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
+    const saveState = (skipSync = false) => { state.updatedAt = new Date().toISOString(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} if (!skipSync && typeof scheduleCloudPush === 'function') scheduleCloudPush(); };
 
     function renderPie(cId, lId, items, empty = 'Aucune donnée.') {
       const c = document.getElementById(cId), lg = document.getElementById(lId); if (!c || !lg) return;
@@ -874,8 +934,8 @@
       document.getElementById('home-bar-right-label').textContent = `Plafond / jour : ${fmt(Math.max(0, rem) / daysLeft)}`;
 
       const totW = state.wallets.reduce((s, w) => s + w.balance, 0);
-      const totL = state.debts.filter(d => d.type === 'lent' && !d.settled).reduce((s, d) => s + d.amount, 0);
-      const totD = state.debts.filter(d => d.type === 'borrowed' && !d.settled).reduce((s, d) => s + d.amount, 0);
+      const totL = state.debts.filter(d => d.type === 'lent' && !d.settled).reduce((s, d) => s + debtRem(d), 0);
+      const totD = state.debts.filter(d => d.type === 'borrowed' && !d.settled).reduce((s, d) => s + debtRem(d), 0);
       document.getElementById('mini-wallets').textContent = fmt(totW);
       document.getElementById('mini-expenses').textContent = fmt(spent);
       document.getElementById('mini-loans').textContent = fmt(totL);
@@ -932,15 +992,29 @@
       // Loans & Debts
       const renderLD = (type, listId, cId, lId, color, settleLabel) => {
         const arr = state.debts.filter(d => d.type === type);
-        document.getElementById(listId).innerHTML = arr.length ? arr.map(d => `
-          <div class="bg-white rounded-2xl border ${d.settled ? 'border-slate-100 opacity-65' : 'border-slate-200'} p-4 shadow-sm space-y-2">
+        document.getElementById(listId).innerHTML = arr.length ? arr.map(d => {
+          const total = Number(d.amount) || 0;
+          const paid = Number(d.paidAmount) || 0;
+          const rem = debtRem(d);
+          const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : (d.settled ? 100 : 0);
+          const hist = (d.payments || []).slice(0, 3).map(p => `<div class="flex justify-between gap-2 text-[10px] text-emerald-800"><span>${esc(p.date || '')} • ${esc(splitSummary(p.splits || []))}</span><span class="font-bold tabular-nums">+${fmt(p.amount)}</span></div>`).join('');
+          return `
+          <div class="bg-white rounded-2xl border ${d.settled ? 'border-emerald-200 bg-emerald-50/30 opacity-80' : 'border-slate-200'} p-4 shadow-sm space-y-2">
             <div class="flex justify-between items-start gap-2"><span class="font-bold text-slate-900 ${d.settled ? 'line-through' : ''}">${esc(d.person)}</span><button data-del-ld="${d.id}" class="p-1 text-slate-300 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
             <div class="text-[11px] text-slate-500">${esc(d.note || '—')}${d.due ? ' • Éch. ' + esc(d.due) : ''}</div>
             ${d.initSplits?.length ? `<div class="text-[10px] font-semibold text-slate-600 bg-slate-50 px-2 py-1 rounded-lg">${type === 'lent' ? 'Prêté via' : 'Reçu via'} : ${esc(splitSummary(d.initSplits))}</div>` : ''}
-            ${d.settled && d.settleSplits?.length ? `<div class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg">${type === 'lent' ? 'Encaissé via' : 'Remboursé via'} : ${esc(splitSummary(d.settleSplits))}</div>` : ''}
-            <div class="flex justify-between items-center pt-1"><span class="text-lg font-extrabold tabular-nums" style="color:${color}">${fmt(d.amount)}</span>${!d.settled ? `<button data-settle-ld="${d.id}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white">${settleLabel}</button>` : `<span class="text-[11px] font-bold text-emerald-700">Soldé</span>`}</div>
-          </div>`).join('') : `<div class="col-span-full text-sm text-slate-400 bg-white rounded-2xl border border-slate-200 p-6 text-center">Aucun enregistrement.</div>`;
-        renderPie(cId, lId, arr.filter(x => !x.settled).map(x => ({ label: x.person, value: x.amount })), 'Tout est soldé !');
+            <div class="space-y-1">
+              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ${d.settled ? 'bg-emerald-500' : 'bg-sky-500'}" style="width:${pct}%"></div></div>
+              <div class="flex justify-between text-[10px] text-slate-500 tabular-nums"><span>Initial : ${fmt(total)}</span><span>${type === 'lent' ? 'Reçu' : 'Payé'} : ${fmt(paid)} (${pct}%)</span></div>
+            </div>
+            ${hist ? `<div class="bg-emerald-50 rounded-lg px-2 py-1.5 space-y-0.5">${hist}</div>` : (d.settled && d.settleSplits?.length ? `<div class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg">${type === 'lent' ? 'Encaissé via' : 'Remboursé via'} : ${esc(splitSummary(d.settleSplits))}</div>` : '')}
+            <div class="flex justify-between items-center pt-1">
+              <div><div class="text-[10px] text-slate-400">${d.settled ? 'Solde' : 'Reste'}</div><span class="text-lg font-extrabold tabular-nums" style="color:${d.settled ? '#059669' : color}">${fmt(rem)}</span></div>
+              ${!d.settled ? `<button data-settle-ld="${d.id}" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white">${settleLabel}</button>` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Soldé ✓</span>`}
+            </div>
+          </div>`;
+        }).join('') : `<div class="col-span-full text-sm text-slate-400 bg-white rounded-2xl border border-slate-200 p-6 text-center">Aucun enregistrement.</div>`;
+        renderPie(cId, lId, arr.filter(x => !x.settled && debtRem(x) > 0).map(x => ({ label: x.person, value: debtRem(x) })), 'Tout est soldé !');
       };
       renderLD('lent', 'loans-list', 'chart-loans', 'legend-loans', '#0284c7', 'Encaisser');
       renderLD('borrowed', 'debts-list', 'chart-debts', 'legend-debts', '#d97706', 'Rembourser');
@@ -1089,17 +1163,43 @@
           initSplits = readSplits('ld-split-box', amount); if (!initSplits) return;
           applySplits(initSplits, type === 'lent' ? -1 : 1);
         }
-        state.debts.unshift({ id: uid(), type, person: document.getElementById('ld-person').value.trim(), amount, due: document.getElementById('ld-due').value, note: document.getElementById('ld-note').value.trim(), settled: false, initSplits, settleSplits: [] });
+        state.debts.unshift({ id: uid(), type, person: document.getElementById('ld-person').value.trim(), amount, paidAmount: 0, payments: [], due: document.getElementById('ld-due').value, note: document.getElementById('ld-note').value.trim(), settled: false, initSplits, settleSplits: [] });
         saveState(); closeModal('modal-ld'); renderAll(); showToast('Enregistré et soldes mis à jour !');
       });
 
-      // SETTLE LOAN / DEBT
+      // SETTLE LOAN / DEBT (partial or full repayment)
+      const updateSettlePreview = () => {
+        const d = state.debts.find(x => x.id === document.getElementById('settle-ld-id').value); if (!d) return;
+        const rem = debtRem(d);
+        const amt = Number(document.getElementById('settle-amount').value) || 0;
+        const after = Math.max(0, rem - amt);
+        document.getElementById('settle-after-preview').textContent = amt > rem
+          ? `Le montant dépasse le reste (${fmt(rem)})`
+          : (after === 0 && amt > 0 ? 'Après ce paiement : 0 — sera marqué Soldé ✓' : `Reste après ce paiement : ${fmt(after)}`);
+        renderSplitPicker('settle-split-box', d.type === 'lent' ? 'Où avez-vous reçu ce montant ?' : 'Où prélevez-vous pour rembourser ?', Math.max(0, Math.min(amt, rem)), d.type === 'borrowed');
+      };
+      document.getElementById('settle-amount').addEventListener('input', updateSettlePreview);
+      document.getElementById('btn-settle-full').addEventListener('click', () => {
+        const d = state.debts.find(x => x.id === document.getElementById('settle-ld-id').value); if (!d) return;
+        document.getElementById('settle-amount').value = debtRem(d);
+        updateSettlePreview();
+      });
       document.getElementById('btn-settle-ok').addEventListener('click', () => {
         const d = state.debts.find(x => x.id === document.getElementById('settle-ld-id').value); if (!d) return;
-        const splits = readSplits('settle-split-box', d.amount); if (!splits) return;
+        const rem = debtRem(d);
+        const payAmt = Number(document.getElementById('settle-amount').value) || 0;
+        if (payAmt <= 0) { showToast('Entrez un montant supérieur à 0'); return; }
+        if (payAmt > rem) { showToast(`Maximum possible : ${fmt(rem)}`); return; }
+        const splits = readSplits('settle-split-box', payAmt); if (!splits) return;
         applySplits(splits, d.type === 'lent' ? 1 : -1); // lent repaid = +money, debt paid = -money
-        d.settled = true; d.settleSplits = splits;
-        saveState(); closeModal('modal-settle-ld'); renderAll(); showToast('Règlement validé !');
+        d.paidAmount = (Number(d.paidAmount) || 0) + payAmt;
+        if (!Array.isArray(d.payments)) d.payments = [];
+        d.payments.unshift({ id: uid(), date: todayISO(), amount: payAmt, splits });
+        d.settleSplits = splits;
+        const newRem = Math.max(0, (Number(d.amount) || 0) - d.paidAmount);
+        if (newRem <= 0) { d.settled = true; d.paidAmount = Number(d.amount) || d.paidAmount; }
+        saveState(); closeModal('modal-settle-ld'); renderAll();
+        showToast(d.settled ? 'Soldé (0 restant) ✓' : `Paiement enregistré ! Reste : ${fmt(newRem)}`);
       });
 
       // SUBMIT EVENT
@@ -1145,10 +1245,15 @@
         const ew = e.target.closest('[data-edit-wal]'); if (ew) { const w = getW(ew.dataset.editWal); if (w) { document.getElementById('wallet-edit-id').value = w.id; document.getElementById('wallet-name').value = w.name; document.getElementById('wallet-balance').value = w.balance; document.getElementById('modal-wallet').classList.remove('hidden'); } return; }
         const sl = e.target.closest('[data-settle-ld]'); if (sl) {
           const d = state.debts.find(x => x.id === sl.dataset.settleLd); if (!d) return;
+          const rem = debtRem(d);
           document.getElementById('settle-ld-id').value = d.id;
-          document.getElementById('settle-title').textContent = d.type === 'lent' ? 'Encaisser ce prêt' : 'Rembourser cette dette';
-          document.getElementById('settle-summary').textContent = `${d.person} — ${fmt(d.amount)}`;
-          renderSplitPicker('settle-split-box', d.type === 'lent' ? 'Où avez-vous reçu le paiement ?' : 'Où prélevez-vous pour rembourser ?', d.amount, d.type === 'borrowed');
+          document.getElementById('settle-title').textContent = d.type === 'lent' ? 'Encaisser un remboursement' : 'Rembourser cette dette';
+          document.getElementById('settle-amount-label').textContent = d.type === 'lent' ? 'Combien avez-vous reçu ? *' : 'Combien remboursez-vous ? *';
+          document.getElementById('settle-summary').innerHTML = `<div class="font-bold text-slate-900">${esc(d.person)}</div><div class="flex justify-between text-xs text-slate-600"><span>Initial : ${fmt(d.amount)}</span><span>Déjà réglé : ${fmt(d.paidAmount || 0)}</span></div><div class="text-xs font-extrabold text-emerald-700">Reste : ${fmt(rem)}</div>`;
+          document.getElementById('settle-amount').value = rem;
+          document.getElementById('settle-amount').max = rem;
+          document.getElementById('settle-after-preview').textContent = 'Après ce paiement : 0 — sera marqué Soldé ✓';
+          renderSplitPicker('settle-split-box', d.type === 'lent' ? 'Où avez-vous reçu ce montant ?' : 'Où prélevez-vous pour rembourser ?', rem, d.type === 'borrowed');
           document.getElementById('modal-settle-ld').classList.remove('hidden'); return;
         }
         const dl = e.target.closest('[data-del-ld]'); if (dl) { state.debts = state.debts.filter(x => x.id !== dl.dataset.delLd); saveState(); renderAll(); return; }
@@ -1439,12 +1544,153 @@
     bind();
     bindCalendar();
     switchTab('home');
+
+    // ============ CLOUD AUTH & SYNC (SUPABASE) ============
+    let sbClient = null, sbUser = null, cloudSyncTimer = null;
+    const SB_SQL = `create table if not exists public.capbudget_sync (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  state jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.capbudget_sync enable row level security;
+create policy "Users manage own budget" on public.capbudget_sync
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
+
+    function getSbConfig() {
+      try { return JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function setCloudUI() {
+      const badge = document.getElementById('cloud-status-badge');
+      const dot = document.getElementById('cloud-dot');
+      const authPanel = document.getElementById('cloud-auth-panel');
+      const signedPanel = document.getElementById('cloud-signed-panel');
+      if (!badge || !dot) return;
+      if (sbUser) {
+        badge.textContent = 'Connecté • Sync active';
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        authPanel.classList.add('hidden');
+        signedPanel.classList.remove('hidden');
+        document.getElementById('cloud-user-email').textContent = sbUser.email || 'Utilisateur';
+      } else if (sbClient) {
+        badge.textContent = 'Serveur prêt • Non connecté';
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+        authPanel.classList.remove('hidden');
+        signedPanel.classList.add('hidden');
+      } else {
+        badge.textContent = 'Hors ligne (local)';
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        authPanel.classList.remove('hidden');
+        signedPanel.classList.add('hidden');
+      }
+    }
+    async function cloudPull() {
+      if (!sbClient || !sbUser) return;
+      try {
+        const { data, error } = await sbClient.from('capbudget_sync').select('state, updated_at').eq('user_id', sbUser.id).maybeSingle();
+        if (error) { console.warn(error); return; }
+        if (data && data.state) {
+          const remoteTs = Date.parse(data.updated_at || data.state.updatedAt || 0) || 0;
+          const localTs = Date.parse(state.updatedAt || 0) || 0;
+          if (remoteTs >= localTs || state.isDemo) {
+            state = data.state;
+            saveState(true);
+            renderAll();
+            document.getElementById('cloud-last-sync').textContent = 'Dernière synchro : ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            showToast('Données synchronisées depuis le cloud ✓');
+          } else {
+            await cloudPush();
+          }
+        } else {
+          await cloudPush();
+        }
+      } catch (e) { console.warn(e); }
+    }
+    async function cloudPush() {
+      if (!sbClient || !sbUser) return;
+      try {
+        const now = new Date().toISOString();
+        state.updatedAt = now;
+        const { error } = await sbClient.from('capbudget_sync').upsert({ user_id: sbUser.id, state, updated_at: now });
+        if (!error) {
+          const el = document.getElementById('cloud-last-sync');
+          if (el) el.textContent = 'Synchronisé à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        }
+      } catch (e) { console.warn(e); }
+    }
+    function scheduleCloudPush() {
+      if (!sbClient || !sbUser) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(cloudPush, 1200);
+    }
+    async function initCloud() {
+      const cfg = getSbConfig();
+      const urlEl = document.getElementById('sb-url'), keyEl = document.getElementById('sb-key');
+      if (urlEl) urlEl.value = cfg.url || '';
+      if (keyEl) keyEl.value = cfg.key || '';
+      if (cfg.url && cfg.key && window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+          sbClient = window.supabase.createClient(cfg.url, cfg.key);
+          const { data } = await sbClient.auth.getSession();
+          sbUser = data?.session?.user || null;
+          sbClient.auth.onAuthStateChange((_ev, session) => {
+            sbUser = session?.user || null;
+            setCloudUI();
+            if (sbUser) cloudPull();
+          });
+          setCloudUI();
+          if (sbUser) cloudPull();
+        } catch (e) { console.warn(e); setCloudUI(); }
+      } else {
+        setCloudUI();
+      }
+    }
+    function bindCloud() {
+      document.getElementById('btn-save-sb').addEventListener('click', () => {
+        const url = document.getElementById('sb-url').value.trim();
+        const key = document.getElementById('sb-key').value.trim();
+        if (!url || !key) { showToast('Entrez URL et anon key Supabase'); return; }
+        localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key }));
+        showToast('Configuration enregistrée !');
+        initCloud();
+      });
+      document.getElementById('btn-copy-sql').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(SB_SQL).then(() => showToast('SQL copié !'));
+        else prompt('Copiez ce SQL :', SB_SQL);
+      });
+      document.getElementById('btn-cloud-signin').addEventListener('click', async () => {
+        if (!sbClient) { showToast('Configurez d\'abord Supabase ci-dessous'); return; }
+        const email = document.getElementById('cloud-email').value.trim();
+        const password = document.getElementById('cloud-pass').value;
+        const { error } = await sbClient.auth.signInWithPassword({ email, password });
+        showToast(error ? error.message : 'Connecté !');
+      });
+      document.getElementById('btn-cloud-signup').addEventListener('click', async () => {
+        if (!sbClient) { showToast('Configurez d\'abord Supabase ci-dessous'); return; }
+        const email = document.getElementById('cloud-email').value.trim();
+        const password = document.getElementById('cloud-pass').value;
+        const { error } = await sbClient.auth.signUp({ email, password });
+        showToast(error ? error.message : 'Compte créé ! Vérifiez votre email si demandé.');
+      });
+      document.getElementById('btn-cloud-google').addEventListener('click', async () => {
+        if (!sbClient) { showToast('Configurez d\'abord Supabase ci-dessous'); return; }
+        const { error } = await sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
+        if (error) showToast(error.message);
+      });
+      document.getElementById('btn-cloud-sync-now').addEventListener('click', () => { cloudPull(); });
+      document.getElementById('btn-cloud-signout').addEventListener('click', async () => {
+        if (sbClient) await sbClient.auth.signOut();
+        sbUser = null; setCloudUI(); showToast('Déconnecté');
+      });
+      setTimeout(initCloud, 400);
+    }
+    bindCloud();
   </script>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
   </script>
 </body>
