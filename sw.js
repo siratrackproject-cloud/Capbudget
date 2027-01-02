@@ -1,4 +1,4 @@
-const CACHE_NAME = 'capbudget-v8-cache-1';
+const CACHE_NAME = 'capbudget-v8-cache-3';
 const ASSETS = [
   './',
   './index.html',
