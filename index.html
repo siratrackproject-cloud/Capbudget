@@ -33,6 +33,54 @@
 </head>
 <body class="min-h-screen pb-24 lg:pb-10">
 
+  <!-- FULL-SCREEN FIRST-LAUNCH AUTH GATE -->
+  <div id="auth-gate" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-800 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center mx-auto shadow-sm">
+          <i data-lucide="wallet" class="w-6 h-6"></i>
+        </div>
+        <h1 class="text-xl font-extrabold text-slate-900">CapBudget</h1>
+        <p class="text-xs text-slate-500">Gérez vos comptes sur PC, Android et iPhone.</p>
+      </div>
+
+      <!-- Mode Switcher (Sign In / Sign Up) -->
+      <div id="ag-form-view" class="space-y-3">
+        <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="ag-tab-in" class="py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs">Se connecter</button>
+          <button type="button" id="ag-tab-up" class="py-2 rounded-lg text-xs font-semibold text-slate-500">Créer un compte</button>
+        </div>
+        <form id="ag-form" class="space-y-2.5">
+          <input id="ag-email" type="email" required placeholder="Votre adresse email" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5" />
+          <input id="ag-pass" type="password" minlength="6" required placeholder="Mot de passe (6+ caractères)" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5" />
+          <input id="ag-pass2" type="password" minlength="6" placeholder="Confirmer le mot de passe" class="hidden w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5" />
+          <button type="submit" id="ag-submit" class="btn-tap w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-3 rounded-xl">Se connecter</button>
+        </form>
+        <div class="flex items-center justify-between text-xs pt-0.5">
+          <button type="button" id="ag-forgot" class="font-semibold text-emerald-700 hover:underline">Mot de passe oublié ?</button>
+          <button type="button" id="ag-skip" class="text-slate-400 hover:text-slate-600">Hors ligne</button>
+        </div>
+        <div id="ag-msg" class="text-[11px] font-semibold text-center text-rose-600 min-h-[1rem]"></div>
+      </div>
+
+      <!-- Email Link Confirmation View -->
+      <div id="ag-otp-view" class="hidden space-y-3 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center mx-auto">
+          <i data-lucide="mail-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Confirmez votre email</h2>
+          <p class="text-xs text-slate-600 mt-1">Un lien de confirmation a été envoyé à <strong id="ag-otp-email" class="text-slate-900"></strong>.</p>
+          <p class="text-[11px] text-slate-500 mt-1">Ouvrez votre boîte mail, cliquez sur le lien (pensez aux spams), puis revenez vous connecter.</p>
+        </div>
+        <button type="button" id="ag-otp-back" class="btn-tap w-full bg-emerald-700 text-white font-bold text-sm py-3 rounded-xl">J'ai confirmé, me connecter</button>
+        <button type="button" id="ag-otp-resend" class="text-xs font-semibold text-sky-700 hover:underline">Renvoyer l'email de confirmation</button>
+        <div id="ag-otp-msg" class="text-[11px] font-semibold text-center text-emerald-700 min-h-[1rem]"></div>
+      </div>
+    </div>
+  </div>
+
+
   <!-- TOP BAR -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
     <div class="max-w-5xl mx-auto px-3 sm:px-5 h-15 py-2.5 flex items-center justify-between gap-2">
@@ -352,11 +400,36 @@
           </div>
         </div>
 
-        <div id="cloud-signed-panel" class="hidden flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-          <div class="text-xs text-emerald-950">Connecté : <strong id="cloud-user-email">—</strong><div id="cloud-last-sync" class="text-[11px] text-emerald-700"></div></div>
-          <div class="flex gap-2">
-            <button id="btn-cloud-sync-now" class="btn-tap bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl">Synchroniser</button>
-            <button id="btn-cloud-signout" class="btn-tap bg-white border border-emerald-300 text-emerald-800 text-xs font-bold px-3 py-2 rounded-xl">Déconnexion</button>
+        <div id="cloud-signed-panel" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <div class="text-xs text-emerald-950">Connecté : <strong id="cloud-user-email">—</strong><div id="cloud-last-sync" class="text-[11px] text-emerald-700"></div></div>
+            <div class="flex gap-2">
+              <button id="btn-cloud-sync-now" class="btn-tap bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl">Synchroniser</button>
+              <button id="btn-cloud-signout" class="btn-tap bg-white border border-emerald-300 text-emerald-800 text-xs font-bold px-3 py-2 rounded-xl">Déconnexion</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Change Email (confirmation link) -->
+            <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-2">
+              <summary class="font-bold text-slate-800 cursor-pointer">Modifier mon adresse email</summary>
+              <div class="mt-2.5 space-y-2">
+                <input id="ce-new-email" type="email" placeholder="Nouvelle adresse email" class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2" />
+                <button type="button" id="btn-ce-send" class="btn-tap w-full bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl">Envoyer le lien de confirmation</button>
+                <div id="ce-msg" class="text-[11px] font-semibold text-slate-600"></div>
+              </div>
+            </details>
+
+            <!-- Change Password (direct while signed in) -->
+            <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-2">
+              <summary class="font-bold text-slate-800 cursor-pointer">Modifier mon mot de passe</summary>
+              <div class="mt-2.5 space-y-2">
+                <input id="cp-pass1" type="password" minlength="6" placeholder="Nouveau mot de passe (6+ car.)" class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2" />
+                <input id="cp-pass2" type="password" minlength="6" placeholder="Confirmer le nouveau mot de passe" class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2" />
+                <button type="button" id="btn-cp-save" class="btn-tap w-full bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl">Mettre à jour</button>
+                <div id="cp-msg" class="text-[11px] font-semibold text-slate-600"></div>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -1059,6 +1132,18 @@ create policy "Users manage own budget" on public.capbudget_sync
         return { url: DEFAULT_SB_URL, key: DEFAULT_SB_KEY };
       }
     }
+    const AUTH_SKIP_KEY = 'capbudget_auth_skip_v1';
+    let agMode = 'in', agPendingEmail = '';
+
+    function showAuthGate(force = false) {
+      const gate = document.getElementById('auth-gate');
+      if (!gate) return;
+      if (sbUser) { gate.classList.add('hidden'); return; }
+      if (!force && sessionStorage.getItem(AUTH_SKIP_KEY) === '1') { gate.classList.add('hidden'); return; }
+      gate.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function setCloudUI() {
       const b = document.getElementById('cloud-status-badge'), dot = document.getElementById('cloud-dot');
       const ap = document.getElementById('cloud-auth-panel'), sp = document.getElementById('cloud-signed-panel');
@@ -1113,9 +1198,11 @@ create policy "Users manage own budget" on public.capbudget_sync
             }
             if (sbUser) cloudPull();
           });
-          setCloudUI(); if (sbUser) cloudPull();
-        } catch (e) { setCloudUI(); }
-      } else setCloudUI();
+          setCloudUI();
+          if (sbUser) { showAuthGate(false); cloudPull(); }
+          else { showAuthGate(false); }
+        } catch (e) { setCloudUI(); showAuthGate(false); }
+      } else { setCloudUI(); showAuthGate(false); }
     }
 
     // ============ EVENTS ============
@@ -1320,6 +1407,107 @@ create policy "Users manage own budget" on public.capbudget_sync
         document.getElementById('rp-pass1').value = '';
         document.getElementById('rp-pass2').value = '';
         showToast('Mot de passe mis à jour avec succès ✓');
+      });
+
+      // Auth Gate events
+      const setAgMode = mode => {
+        agMode = mode;
+        const isUp = mode === 'up';
+        document.getElementById('ag-tab-in').className = !isUp ? 'py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs' : 'py-2 rounded-lg text-xs font-semibold text-slate-500';
+        document.getElementById('ag-tab-up').className = isUp ? 'py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs' : 'py-2 rounded-lg text-xs font-semibold text-slate-500';
+        document.getElementById('ag-pass2').classList.toggle('hidden', !isUp);
+        document.getElementById('ag-pass2').required = isUp;
+        document.getElementById('ag-submit').textContent = isUp ? 'Créer mon compte' : 'Se connecter';
+        document.getElementById('ag-msg').textContent = '';
+      };
+      document.getElementById('ag-tab-in').addEventListener('click', () => setAgMode('in'));
+      document.getElementById('ag-tab-up').addEventListener('click', () => setAgMode('up'));
+      document.getElementById('ag-skip').addEventListener('click', () => {
+        sessionStorage.setItem(AUTH_SKIP_KEY, '1');
+        document.getElementById('auth-gate').classList.add('hidden');
+      });
+      document.getElementById('ag-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const msg = document.getElementById('ag-msg');
+        msg.textContent = '';
+        if (!sbClient) { msg.textContent = 'Connexion au serveur en cours... Réessayez dans 1 seconde.'; return; }
+        const email = document.getElementById('ag-email').value.trim();
+        const password = document.getElementById('ag-pass').value;
+        if (agMode === 'up') {
+          const p2 = document.getElementById('ag-pass2').value;
+          if (password !== p2) { msg.textContent = 'Les deux mots de passe ne correspondent pas.'; return; }
+          const { data, error } = await sbClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+          if (error) { msg.textContent = error.message; return; }
+          if (data?.session) {
+            sbUser = data.session.user; setCloudUI(); document.getElementById('auth-gate').classList.add('hidden'); showToast('Compte créé ✓'); cloudPull();
+          } else {
+            agPendingEmail = email;
+            document.getElementById('ag-otp-email').textContent = email;
+            document.getElementById('ag-otp-msg').textContent = '';
+            document.getElementById('ag-form-view').classList.add('hidden');
+            document.getElementById('ag-otp-view').classList.remove('hidden');
+          }
+        } else {
+          const { error } = await sbClient.auth.signInWithPassword({ email, password });
+          if (error) { msg.textContent = error.message; return; }
+          document.getElementById('auth-gate').classList.add('hidden');
+          showToast('Connecté ✓');
+        }
+      });
+      document.getElementById('ag-forgot').addEventListener('click', async () => {
+        const msg = document.getElementById('ag-msg');
+        if (!sbClient) { msg.textContent = 'Serveur non prêt.'; return; }
+        const email = document.getElementById('ag-email').value.trim();
+        if (!email) { msg.textContent = 'Entrez votre email ci-dessus d\'abord.'; return; }
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo });
+        msg.className = `text-[11px] font-semibold text-center min-h-[1rem] ${error ? 'text-rose-600' : 'text-emerald-700'}`;
+        msg.textContent = error ? error.message : 'Email de réinitialisation envoyé !';
+      });
+
+      document.getElementById('ag-otp-resend').addEventListener('click', async () => {
+        const msg = document.getElementById('ag-otp-msg');
+        if (!sbClient || !agPendingEmail) return;
+        const { error } = await sbClient.auth.resend({ type: 'signup', email: agPendingEmail, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+        msg.className = `text-[11px] font-semibold text-center min-h-[1rem] ${error ? 'text-rose-600' : 'text-emerald-700'}`;
+        msg.textContent = error ? error.message : 'Email renvoyé ✓';
+      });
+      // Settings: Change Email (official confirmation link)
+      document.getElementById('btn-ce-send').addEventListener('click', async () => {
+        const msg = document.getElementById('ce-msg');
+        if (!sbClient || !sbUser) return;
+        const email = document.getElementById('ce-new-email').value.trim();
+        if (!email) { msg.className = 'text-[11px] font-semibold text-rose-600'; msg.textContent = 'Entrez votre nouvelle adresse email.'; return; }
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sbClient.auth.updateUser({ email }, { emailRedirectTo: redirectTo });
+        if (error) { msg.className = 'text-[11px] font-semibold text-rose-600'; msg.textContent = error.message; return; }
+        document.getElementById('ce-new-email').value = '';
+        msg.className = 'text-[11px] font-semibold text-emerald-700';
+        msg.textContent = 'Lien envoyé ! Cliquez sur le lien reçu par email pour valider.';
+        showToast('Lien de confirmation envoyé ✓');
+      });
+
+      // Settings: Change Password (direct while signed in)
+      document.getElementById('btn-cp-save').addEventListener('click', async () => {
+        const msg = document.getElementById('cp-msg');
+        if (!sbClient || !sbUser) return;
+        const p1 = document.getElementById('cp-pass1').value;
+        const p2 = document.getElementById('cp-pass2').value;
+        if (p1.length < 6) { msg.className = 'text-[11px] font-semibold text-rose-600'; msg.textContent = '6 caractères minimum.'; return; }
+        if (p1 !== p2) { msg.className = 'text-[11px] font-semibold text-rose-600'; msg.textContent = 'Les mots de passe ne correspondent pas.'; return; }
+        const { error } = await sbClient.auth.updateUser({ password: p1 });
+        if (error) { msg.className = 'text-[11px] font-semibold text-rose-600'; msg.textContent = error.message; return; }
+        document.getElementById('cp-pass1').value = '';
+        document.getElementById('cp-pass2').value = '';
+        msg.className = 'text-[11px] font-semibold text-emerald-700';
+        msg.textContent = 'Mot de passe mis à jour ✓';
+        showToast('Mot de passe mis à jour ✓');
+      });
+
+      document.getElementById('ag-otp-back').addEventListener('click', () => {
+        document.getElementById('ag-otp-view').classList.add('hidden');
+        document.getElementById('ag-form-view').classList.remove('hidden');
+        setAgMode('in');
       });
 
       // Delegated clicks
